@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Cleaning System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .login-gradient {
+            background: linear-gradient(135deg, #4f46e5 0%, #312e81 100%);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+
+    <!-- ОКНО ВХОДА / РЕГИСТРАЦИИ -->
+    <div id="auth-screen" class="fixed inset-0 z-[100] login-gradient flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl p-8 animate-in fade-in zoom-in duration-300">
+            <div class="text-center mb-8">
+                <div class="bg-indigo-100 w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                    <i class="fa-solid fa-broom text-indigo-600 text-2xl"></i>
+                </div>
+                <h1 class="text-2xl font-bold text-gray-800">Smart Cleaning</h1>
+                <p class="text-gray-500 text-sm">Система автоматизации клининга</p>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-400 uppercase mb-1 ml-1">Ваше имя</label>
+                    <input id="user-name" type="text" placeholder="Введите имя..." class="w-full p-4 bg-gray-50 border border-gray-100 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-gray-400 uppercase mb-1 ml-1">Выберите роль</label>
+                    <div class="grid grid-cols-1 gap-2">
+                        <button onclick="selectAuthRole('cleaner', this)" class="role-opt flex items-center p-4 border rounded-xl hover:bg-indigo-50 transition-all border-indigo-500 bg-indigo-50">
+                            <i class="fa-solid fa-user-cleaner mr-3 text-indigo-500"></i>
+                            <div class="text-left">
+                                <p class="font-bold text-sm text-gray-800">Клинер</p>
+                                <p class="text-[10px] text-gray-500">Выполнение работ и отчеты</p>
+                            </div>
+                        </button>
+                        <button onclick="selectAuthRole('supervisor', this)" class="role-opt flex items-center p-4 border border-gray-100 rounded-xl hover:bg-indigo-50 transition-all">
+                            <i class="fa-solid fa-clipboard-check mr-3 text-gray-400"></i>
+                            <div class="text-left">
+                                <p class="font-bold text-sm text-gray-800">Бригадир</p>
+                                <p class="text-[10px] text-gray-500">Проверка качества и объектов</p>
+                            </div>
+                        </button>
+                        <button onclick="selectAuthRole('admin', this)" class="role-opt flex items-center p-4 border border-gray-100 rounded-xl hover:bg-indigo-50 transition-all">
+                            <i class="fa-solid fa-shield-halved mr-3 text-gray-400"></i>
+                            <div class="text-left">
+                                <p class="font-bold text-sm text-gray-800">Администратор</p>
+                                <p class="text-[10px] text-gray-500">Аналитика и управление базой</p>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+                <button onclick="login()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 rounded-xl shadow-lg shadow-indigo-200 transition-all mt-4">
+                    ВОЙТИ В СИСТЕМУ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ОСНОВНОЕ ПРИЛОЖЕНИЕ (Скрыто до входа) -->
+    <div id="app-content" class="hidden">
+        <nav class="bg-indigo-900 text-white p-4 sticky top-0 z-50 shadow-lg">
+            <div class="max-w-4xl mx-auto flex justify-between items-center gap-4">
+                <span class="font-bold whitespace-nowrap">SMART CLEANING</span>
+                <div class="flex items-center gap-3">
+                    <span id="display-user-name" class="text-xs opacity-70"></span>
+                    <button onclick="logout()" class="text-xs bg-indigo-800 px-3 py-1 rounded-lg hover:bg-red-500 transition-colors">Выйти</button>
+                </div>
+            </div>
+        </nav>
+
+        <div class="max-w-4xl mx-auto p-4">
+            <!-- МОДУЛЬ АДМИНА -->
+            <section id="admin-view" class="hidden space-y-6">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border">
+                    <h2 class="text-xl font-bold mb-4"><i class="fa-solid fa-plus-circle text-indigo-500 mr-2"></i>Добавить объект</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <input id="new-obj-name" type="text" placeholder="Название объекта" class="p-2 border rounded-lg">
+                        <input id="new-obj-sq" type="number" placeholder="Площадь м²" class="p-2 border rounded-lg">
+                        <select id="new-obj-type" class="p-2 border rounded-lg">
+                            <option>Офис</option>
+                            <option>Склад</option>
+                            <option>ТЦ</option>
+                        </select>
+                    </div>
+                    <button onclick="addObject()" class="mt-4 w-full bg-indigo-600 text-white py-2 rounded-lg font-bold">СОХРАНИТЬ В БАЗУ</button>
+                </div>
+                
+                <div id="stats-container" class="grid grid-cols-2 gap-4"></div>
+            </section>
+
+            <!-- ОБЩИЙ СПИСОК ЗАДАЧ -->
+            <section id="main-view">
+                <h2 id="view-title" class="text-xl font-bold mb-4 text-gray-800">Задачи на сегодня</h2>
+                <div id="task-list" class="space-y-4"></div>
+            </section>
+        </div>
+    </div>
+
+    <script>
+        let currentRole = 'cleaner';
+        let userName = '';
+
+        function selectAuthRole(role, el) {
+            currentRole = role;
+            document.querySelectorAll('.role-opt').forEach(opt => {
+                opt.classList.remove('border-indigo-500', 'bg-indigo-50');
+                opt.classList.add('border-gray-100');
+                opt.querySelector('i').classList.remove('text-indigo-500');
+                opt.querySelector('i').classList.add('text-gray-400');
+            });
+            el.classList.add('border-indigo-500', 'bg-indigo-50');
+            el.classList.remove('border-gray-100');
+            el.querySelector('i').classList.add('text-indigo-500');
+            el.querySelector('i').classList.remove('text-gray-400');
+        }
+
+        function login() {
+            userName = document.getElementById('user-name').value;
+            if(!userName) return alert("Пожалуйста, введите ваше имя");
+
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('app-content').classList.remove('hidden');
+            document.getElementById('display-user-name').innerText = userName;
+
+            setRole(currentRole);
+        }
+
+        function logout() {
+            location.reload();
+        }
+
+        function setRole(role) {
+            currentRole = role;
+            document.getElementById('admin-view').style.display = (role === 'admin') ? 'block' : 'none';
+            document.getElementById('view-title').innerText = 
+                role === 'cleaner' ? 'Ваши задания' : 
+                role === 'supervisor' ? 'Проверка качества' : 'Все объекты';
+            
+            refreshData();
+        }
+
+        async function refreshData() {
+            if (document.getElementById('app-content').classList.contains('hidden')) return;
+
+            const res = await fetch('/api/tasks');
+            const tasks = await res.json();
+            renderTasks(tasks);
+
+            if (currentRole === 'admin') {
+                const sRes = await fetch('/api/stats');
+                const stats = await sRes.json();
+                renderStats(stats);
+            }
+        }
+
+        function renderTasks(tasks) {
+            const container = document.getElementById('task-list');
+            container.innerHTML = '';
+
+            let filtered = tasks;
+            if (currentRole === 'cleaner') filtered = tasks.filter(t => t.status === 'pending');
+            if (currentRole === 'supervisor') filtered = tasks.filter(t => t.status === 'completed');
+
+            if(filtered.length === 0) {
+                container.innerHTML = `<div class="text-center p-10 text-gray-400 italic">Нет доступных задач</div>`;
+                return;
+            }
+
+            filtered.forEach(task => {
+                const card = document.createElement('div');
+                card.className = "bg-white p-5 rounded-2xl shadow-sm border flex justify-between items-center animate-in slide-in-from-bottom-2 duration-300";
+                
+                let actionBtn = '';
+                if (currentRole === 'cleaner') {
+                    actionBtn = `<button onclick="completeTask(${task.id})" class="bg-green-500 text-white px-4 py-2 rounded-xl font-bold active:scale-95 transition-transform">ЗАВЕРШИТЬ</button>`;
+                } else if (currentRole === 'supervisor') {
+                    actionBtn = `<button onclick="verifyTask(${task.id})" class="bg-blue-600 text-white px-4 py-2 rounded-xl font-bold active:scale-95 transition-transform">ОЦЕНИТЬ</button>`;
+                }
+
+                card.innerHTML = `
+                    <div>
+                        <p class="font-bold text-lg">${task.object}</p>
+                        <p class="text-sm text-gray-500">${task.type} • ${task.sq} м²</p>
+                        ${task.cleaner ? `<p class="text-xs text-indigo-500 mt-1">Клинер: ${task.cleaner}</p>` : ''}
+                    </div>
+                    <div>${actionBtn}</div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function renderStats(stats) {
+            const container = document.getElementById('stats-container');
+            container.innerHTML = `
+                <div class="bg-indigo-50 p-4 rounded-xl border border-indigo-100">
+                    <p class="text-xs text-indigo-400">Убрано всего</p>
+                    <p class="text-2xl font-bold text-indigo-700">${stats.totalSq} м²</p>
+                </div>
+                <div class="bg-green-50 p-4 rounded-xl border border-green-100">
+                    <p class="text-xs text-green-400">Завершено задач</p>
+                    <p class="text-2xl font-bold text-green-700">${stats.doneTasks}</p>
+                </div>
+            `;
+        }
+
+        async function addObject() {
+            const name = document.getElementById('new-obj-name').value;
+            const sq = document.getElementById('new-obj-sq').value;
+            const type = document.getElementById('new-obj-type').value;
+
+            if(!name || !sq) return alert("Заполните все поля!");
+
+            await fetch('/api/tasks/add', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ object: name, sq, type })
+            });
+            
+            document.getElementById('new-obj-name').value = '';
+            document.getElementById('new-obj-sq').value = '';
+            refreshData();
+        }
+
+        async function completeTask(id) {
+            await fetch('/api/tasks/complete', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ id, cleanerName: userName })
+            });
+            refreshData();
+        }
+
+        async function verifyTask(id) {
+            const score = prompt("Оцените качество (1-5):", "5");
+            if(score) {
+                await fetch('/api/tasks/verify', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ id, score: parseInt(score) })
+                });
+                refreshData();
+            }
+        }
+
+        setInterval(refreshData, 5000);
+    </script>
+</body>
+</html>
